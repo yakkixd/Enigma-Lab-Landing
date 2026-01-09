@@ -3,199 +3,165 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Enigma Labs | Beyond Reality</title>
+    <title>Enigma Labs | RGB Liquid</title>
+    <link rel="icon" type="image/x-icon" href="favi.ico">
 
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Inter:wght@300;400;600&family=Rajdhani:wght@500;600;700&family=Syne:wght@700&display=swap" rel="stylesheet">
-    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Space+Grotesk:wght@300;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <style>
         /* --- CONFIGURATION --- */
         :root {
-            --primary: #a855f7;  /* Electric Purple */
-            --secondary: #ec4899; /* Hot Pink */
-            --accent: #00f3ff;    /* Cyan */
-            --bg-deep: #030005;   /* Void */
-            --glass: rgba(255, 255, 255, 0.02);
-            --glass-border: rgba(255, 255, 255, 0.08);
-            --nav-glass: rgba(10, 10, 10, 0.7);
+            --bg: #ffffff;
+            --ink: #111111;
+            --border: 1.5px solid #111;
+            --shadow: 4px 4px 0px #111;
         }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; cursor: none; /* Custom Cursor active */ }
+        /* HIDE DEFAULT CURSOR GLOBALLY */
+        * { margin: 0; padding: 0; box-sizing: border-box; cursor: none !important; }
 
         body {
-            background-color: var(--bg-deep);
+            background-color: var(--bg);
             font-family: 'Inter', sans-serif;
-            color: #d1d5db;
+            color: var(--ink);
             overflow-x: hidden;
             -webkit-font-smoothing: antialiased;
-            transition: filter 0.5s ease;
         }
 
-        /* Easter Egg Style */
-        body.override-active { filter: hue-rotate(120deg) contrast(1.2); }
-
-        ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: var(--bg-deep); }
-        ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+        /* =========================================
+           --- RGB LIQUID CURSOR STYLES ---
+           ========================================= */
         
-        /* --- CUSTOM CURSOR --- */
-        #cursor {
-            position: fixed; top: 0; left: 0; width: 20px; height: 20px;
-            border: 1px solid var(--accent); border-radius: 50%;
+        .cursor-container {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             pointer-events: none; z-index: 9999;
-            transform: translate(-50%, -50%); transition: transform 0.1s;
+            /* The SVG Gooey Filter */
+            filter: url('#goo-effect'); 
+            /* UPDATED: Reduced Opacity (was 0.95) */
+            opacity: 0.6;
         }
-        #cursor-dot {
-            position: fixed; top: 0; left: 0; width: 4px; height: 4px;
-            background: var(--accent); border-radius: 50%;
-            pointer-events: none; z-index: 9999;
+
+        .cursor-blob {
+            position: absolute; top: 0; left: 0;
+            border-radius: 50%;
             transform: translate(-50%, -50%);
+            
+            /* UPDATED: RGB CYCLE SETTINGS */
+            /* Start with a base bright red */
+            background: #ff0000;
+            /* Add glow based on the background color */
+            box-shadow: 0 0 40px 20px rgba(255, 0, 0, 0.8);
+            
+            /* Animate hue rotation to cycle through all colors */
+            animation: rgbCycle 8s linear infinite;
         }
 
-        /* --- 3D CANVAS --- */
+        /* New RGB Animation Keyframes */
+        @keyframes rgbCycle {
+            0% { filter: hue-rotate(0deg); }
+            100% { filter: hue-rotate(360deg); }
+        }
+
+
+        /* Sizing trail elements */
+        .c-0 { width: 100px; height: 100px; z-index: 10; } 
+        .c-1 { width: 95px; height: 95px; }
+        .c-2 { width: 90px; height: 90px; }
+        .c-3 { width: 85px; height: 85px; }
+        .c-4 { width: 80px; height: 80px; }
+        .c-5 { width: 75px; height: 75px; }
+        .c-6 { width: 70px; height: 70px; }
+        .c-7 { width: 65px; height: 65px; }
+
+
+        /* Ensure SVG filter definition is hidden */
+        #svg-filters-hidden { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+        /* --- REST OF LAYOUT --- */
         #canvas-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; }
-
-        /* --- TYPOGRAPHY --- */
-        h1, h2, h3, .price-title { font-family: 'Outfit', sans-serif; text-transform: uppercase; }
-        .logo { font-family: 'Syne', sans-serif; }
-        .gradient-text { background: linear-gradient(135deg, #fff 0%, var(--primary) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-
-        /* --- NAVBAR --- */
-        nav {
-            position: fixed; top: 25px; left: 50%; transform: translateX(-50%);
-            width: 90%; max-width: 1400px; padding: 1rem 2.5rem;
-            display: flex; justify-content: space-between; align-items: center;
-            z-index: 100; background: var(--nav-glass); backdrop-filter: blur(25px);
-            border: 1px solid var(--glass-border); border-radius: 100px;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
-        }
-        .logo { font-weight: 800; font-size: 1.5rem; color: white; text-transform: uppercase; letter-spacing: -1px; }
-        .logo span { color: var(--accent); }
-        .nav-center { display: flex; gap: 3rem; }
-        .nav-link { font-family: 'Outfit'; font-size: 0.85rem; font-weight: 600; text-transform: uppercase; color: #888; text-decoration: none; letter-spacing: 1px; transition: 0.3s; }
-        .nav-link:hover { color: white; text-shadow: 0 0 10px white; }
-        .cta-btn {
-            padding: 0.8rem 2rem; border-radius: 50px; background: white; color: black;
-            font-family: 'Outfit'; font-weight: 700; font-size: 0.8rem; text-decoration: none; text-transform: uppercase;
-            letter-spacing: 1px; transition: 0.3s; box-shadow: 0 0 20px rgba(255,255,255,0.2);
-        }
-        .cta-btn:hover { background: var(--primary); color: white; box-shadow: 0 0 30px var(--primary); transform: scale(1.05); }
-
-        /* --- HERO --- */
-        header { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 0 10%; position: relative; }
-        h1 { font-size: 7vw; line-height: 0.85; font-weight: 800; margin-bottom: 2rem; letter-spacing: -3px; }
-        .h-outline { -webkit-text-stroke: 1px rgba(255,255,255,0.2); color: transparent; display: block; transition: 0.5s; }
-        .h-outline:hover { -webkit-text-stroke: 1px var(--accent); opacity: 0.8; }
-        .hero-desc { max-width: 500px; font-size: 1.2rem; color: #a0a0a0; line-height: 1.6; margin-bottom: 3rem; border-left: 2px solid var(--secondary); padding-left: 20px; }
-
-        /* --- MARQUEE --- */
-        .marquee { position: absolute; bottom: 0; left: 0; width: 100%; background: black; border-top: 1px solid #222; border-bottom: 1px solid #222; padding: 15px 0; overflow: hidden; white-space: nowrap; }
-        .marquee-content { display: inline-block; animation: scroll 20s linear infinite; }
-        .marquee span { font-family: 'Outfit'; font-weight: 700; font-size: 1rem; color: #555; text-transform: uppercase; margin: 0 30px; }
-        .marquee span i { color: var(--accent); margin-right: 10px; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #fff; border-left: 1px solid #ddd; }
+        ::-webkit-scrollbar-thumb { background: #111; border-radius: 4px; }
+        h1, h2, h3, .logo, .nav-link, .tag { font-family: 'Space Grotesk', sans-serif; }
+        h1 { font-size: 6rem; line-height: 0.95; font-weight: 500; margin-bottom: 2rem; letter-spacing: -2px; }
+        .hero-desc { max-width: 550px; font-size: 1.1rem; line-height: 1.7; color: #444; background: rgba(255,255,255,0.95); border: var(--border); padding: 1.5rem; box-shadow: var(--shadow); backdrop-filter: blur(5px); }
+        nav { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); width: 95%; max-width: 1400px; padding: 0.8rem 2rem; display: flex; justify-content: space-between; align-items: center; z-index: 100; background: rgba(255,255,255,0.9); backdrop-filter: blur(10px); border: var(--border); border-radius: 50px; }
+        .logo { font-weight: 600; font-size: 1.4rem; letter-spacing: -1px; }
+        .nav-center { display: flex; gap: 2.5rem; }
+        .nav-link { font-size: 0.9rem; font-weight: 500; color: #555; text-decoration: none; transition: 0.2s; }
+        .nav-link:hover { color: #000; text-decoration: underline; }
+        .cta-btn { padding: 0.6rem 1.8rem; background: #111; color: #fff; border-radius: 50px; font-family: 'Space Grotesk'; font-weight: 500; font-size: 0.9rem; text-decoration: none; transition: 0.3s; }
+        .cta-btn:hover { background: #fff; color: #111; box-shadow: 0 0 0 1px #111; }
+        header { min-height: 90vh; display: flex; flex-direction: column; justify-content: center; padding: 0 10%; position: relative; }
+        .marquee { position: absolute; bottom: 0; left: 0; width: 100%; background: #fff; border-top: var(--border); border-bottom: var(--border); padding: 12px 0; overflow: hidden; white-space: nowrap; }
+        .marquee-content { display: inline-block; animation: scroll 25s linear infinite; }
+        .marquee span { font-family: 'Space Grotesk'; font-weight: 500; font-size: 1rem; margin: 0 30px; text-transform: uppercase; }
         @keyframes scroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
-
-        /* --- TERMINAL --- */
-        .terminal-container { padding: 6rem 10%; background: #080808; border-bottom: 1px solid #1a1a1a; display: flex; flex-direction: column; align-items: center; }
-        .terminal-window { width: 100%; max-width: 900px; background: #0c0c0c; border: 1px solid #333; border-radius: 8px; box-shadow: 0 0 60px rgba(0,0,0,0.8); overflow: hidden; font-family: 'Courier New', monospace; position: relative; }
-        .term-header { background: #1f1f1f; padding: 10px 15px; display: flex; gap: 8px; border-bottom: 1px solid #333; }
-        .dot { width: 12px; height: 12px; border-radius: 50%; }
-        .red { background: #ff5f56; } .yellow { background: #ffbd2e; } .green { background: #27c93f; }
-        .term-body { padding: 20px; height: 350px; overflow-y: auto; color: #00ff00; font-size: 0.95rem; background: radial-gradient(circle, #0c0c0c 0%, #000 100%); cursor: text; }
-        .output-line { margin-bottom: 5px; opacity: 0.9; word-wrap: break-word; }
-        .input-line { display: flex; align-items: center; margin-top: 10px; }
-        .prompt { color: #bd93f9; margin-right: 10px; font-weight: bold; }
-        #py-input { background: transparent; border: none; color: #fff; width: 100%; font-family: inherit; font-size: inherit; outline: none; caret-color: #00ff00; }
-
-        /* --- LAB NOTES --- */
-        .lab-notes { padding: 8rem 10%; border-bottom: 1px solid var(--glass-border); }
-        .section-header { margin-bottom: 4rem; }
-        .subtitle { font-family: 'Space Grotesk', monospace; color: var(--primary); font-size: 0.9rem; letter-spacing: 2px; text-transform: uppercase; }
-        .section-title { font-size: 4rem; font-weight: 800; letter-spacing: -2px; line-height: 1; margin-top: 10px; }
-        .timeline { border-left: 1px solid #333; padding-left: 50px; position: relative; }
+        .terminal-section { padding: 6rem 10%; background: rgba(255,255,255,0.8); border-bottom: 1px solid #ddd; display: flex; justify-content: center; }
+        .terminal-window { width: 100%; max-width: 800px; background: #fff; border: var(--border); box-shadow: var(--shadow); border-radius: 6px; overflow: hidden; font-family: 'Courier New', monospace; }
+        .term-header { background: #f0f0f0; padding: 8px 15px; display: flex; gap: 6px; border-bottom: var(--border); }
+        .dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid #111; }
+        .term-body { padding: 20px; height: 300px; overflow-y: auto; font-size: 0.9rem; color: #333; }
+        .input-line { display: flex; margin-top: 10px; }
+        .prompt { color: #111; font-weight: bold; margin-right: 10px; }
+        #py-input { border: none; outline: none; font-family: inherit; font-size: inherit; width: 100%; background: transparent; }
+        .lab-notes, .armory, .projects { padding: 8rem 10%; border-bottom: 1px solid #ddd; background: rgba(255,255,255,0.8); }
+        .section-title { font-size: 3.5rem; font-weight: 500; margin-bottom: 3rem; letter-spacing: -2px; }
+        .timeline { border-left: 1px solid #ccc; padding-left: 40px; position: relative; }
         .log-entry { margin-bottom: 3rem; position: relative; }
-        .log-entry::before { content: ''; position: absolute; left: -56px; top: 5px; width: 11px; height: 11px; background: #000; border: 2px solid var(--secondary); border-radius: 50%; }
-        .log-date { font-size: 0.9rem; color: var(--secondary); margin-bottom: 0.5rem; font-family: 'Outfit'; font-weight: 700; }
-        .log-title { font-family: 'Outfit'; font-size: 1.5rem; font-weight: 700; color: white; margin-bottom: 0.5rem; }
-        .log-desc { font-family: 'Inter'; color: #999; max-width: 600px; line-height: 1.6; }
-
-        /* --- ARMORY (TECH STACK) --- */
-        .armory { padding: 8rem 10%; background: #030005; position: relative; overflow: hidden; border-bottom: 1px solid var(--glass-border); }
+        .log-entry::before { content: ''; position: absolute; left: -45px; top: 6px; width: 9px; height: 9px; background: #fff; border: 2px solid #111; border-radius: 50%; }
+        .log-date { font-size: 0.85rem; font-weight: 600; color: #666; margin-bottom: 0.5rem; display: block; font-family: 'Space Grotesk'; }
+        .log-title { font-size: 1.4rem; font-weight: 600; margin-bottom: 0.5rem; }
+        .log-desc { color: #555; line-height: 1.6; max-width: 600px; }
         .armory-container { display: flex; flex-wrap: wrap; gap: 4rem; align-items: center; }
-        
-        .left-col { flex: 1; min-width: 300px; display: flex; justify-content: center; align-items: center; height: 400px; position: relative; }
-        #icon-cloud-stage { width: 100%; height: 100%; position: relative; perspective: 1000px; }
-        .cloud-icon { position: absolute; top: 50%; left: 50%; transform-style: preserve-3d; font-size: 2.5rem; transition: transform 0.3s; text-shadow: 0 0 15px rgba(0,0,0,0.5); }
-        .cloud-icon:hover { transform: scale(1.5) translateZ(20px); cursor: pointer; text-shadow: 0 0 20px white; }
-
+        .left-col { flex: 1; min-width: 300px; height: 400px; position: relative; }
+        #icon-cloud-stage { width: 100%; height: 100%; position: relative; }
+        .cloud-icon { position: absolute; top: 50%; left: 50%; font-size: 2.2rem; color: #111; transition: 0.2s; }
         .right-col { flex: 1; min-width: 300px; }
-        .stack-section { margin-bottom: 3rem; }
-        .stack-header { font-family: 'Outfit'; font-size: 1.2rem; font-weight: 700; margin-bottom: 1.5rem; color: white; display: flex; align-items: center; gap: 10px; }
-        .stack-header i { color: var(--secondary); }
-        .learning-list { list-style: none; padding-left: 10px; }
-        .learning-list li { margin-bottom: 10px; color: #aaa; position: relative; padding-left: 20px; }
-        .learning-list li::before { content: '•'; color: var(--primary); position: absolute; left: 0; font-weight: bold; }
-        
+        .stack-header { font-weight: 600; margin-bottom: 1rem; display: block; font-family: 'Space Grotesk'; }
         .stack-grid { display: flex; flex-wrap: wrap; gap: 10px; }
-        .badge { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 4px; font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 0.9rem; text-transform: uppercase; color: white; transition: transform 0.2s; cursor: default; }
-        .badge:hover { transform: translateY(-3px); }
-        
-        /* Badge Colors */
-        .b-py { background: #3776AB; }
-        .b-js { background: #F7DF1E; color: black; }
-        .b-react { background: #20232a; border: 1px solid #61DAFB; color: #61DAFB; }
-        .b-html { background: #E34F26; }
-        .b-css { background: #1572B6; }
-        .b-github { background: #333; }
-        .b-figma { background: #F24E1E; }
-        .b-canva { background: #00C4CC; color: black; }
-        .b-flutterflow { background: #4B39EF; }
-        .b-numpy { background: #013243; }
-        .b-matplotlib { background: #ffffff; color: black; }
-        .b-mysql { background: #4479A1; }
-        .b-postgres { background: #336791; }
-        .b-mongo { background: #47A248; }
-        .b-fastapi { background: #009688; }
-        .b-vercel { background: #000; border: 1px solid #fff; }
-
-        /* --- PROJECTS SECTION --- */
-        .projects { padding: 8rem 10%; position: relative; }
-        .proj-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 3rem; }
-        .proj-card { background: rgba(10, 10, 10, 0.6); border: 1px solid var(--glass-border); cursor: pointer; transition: 0.4s ease; position: relative; border-radius: 12px; overflow: hidden; }
-        .proj-card:hover { border-color: var(--primary); box-shadow: 0 0 50px rgba(168, 85, 247, 0.2); transform: translateY(-10px) scale(1.01); }
-        .card-content { padding: 2.5rem; }
-        .proj-tags { margin-bottom: 1.5rem; display: flex; gap: 10px; flex-wrap: wrap; }
-        .tag { font-family: 'Rajdhani'; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; padding: 5px 12px; border: 1px solid #333; border-radius: 100px; color: #888; }
-        .tag.glow { border-color: var(--secondary); color: var(--secondary); }
-        .proj-card h3 { font-family: 'Outfit'; font-size: 1.8rem; margin-bottom: 0.5rem; font-weight: 700; color: white; }
-        .proj-card p { color: #aaa; line-height: 1.6; font-size: 0.95rem; }
-
-        /* --- FOOTER --- */
-        footer { background: #000; padding: 5rem 10%; border-top: 1px solid #111; text-align: center; }
-        .f-logo { font-family: 'Syne'; font-weight: 800; font-size: 2rem; margin-bottom: 2rem; display: block; color: white; }
+        .badge { display: flex; align-items: center; gap: 8px; padding: 6px 12px; background: #fff; border: 1px solid #ccc; border-radius: 4px; font-size: 0.8rem; font-weight: 600; color: #333; transition: 0.2s; }
+        .badge:hover { border-color: #111; background: #111; color: #fff; transform: translateY(-2px); }
+        .proj-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 2rem; }
+        .proj-card { background: #fff; border: var(--border); border-radius: 8px; transition: 0.2s; cursor: none; position: relative; }
+        .proj-card:hover { transform: translate(-4px, -4px); box-shadow: var(--shadow); }
+        .card-content { padding: 2rem; }
+        .proj-tags { margin-bottom: 1rem; display: flex; gap: 8px; flex-wrap: wrap; }
+        .tag { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; padding: 4px 10px; border: 1px solid #eee; background: #f9f9f9; color: #666; }
+        .proj-card h3 { font-size: 1.4rem; margin-bottom: 0.5rem; font-weight: 600; }
+        .proj-card p { color: #666; font-size: 0.95rem; line-height: 1.6; }
+        footer { padding: 4rem 10%; border-top: 1px solid #ddd; text-align: center; background: #fff; }
         .socials { display: flex; justify-content: center; gap: 1.5rem; margin-bottom: 2rem; }
-        .s-icon { width: 50px; height: 50px; border-radius: 50%; border: 1px solid #333; color: white; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; transition: 0.3s; text-decoration: none; }
-        .s-icon:hover { background: white; color: black; border-color: white; transform: rotate(15deg); }
-        .footer-text { font-family: 'Rajdhani'; color: #444; font-size: 0.9rem; letter-spacing: 1px; }
-
-        /* Mobile */
+        .s-icon { color: #111; font-size: 1.5rem; transition: 0.2s; cursor: none; }
+        .s-icon:hover { transform: scale(1.1); }
         @media (max-width: 768px) {
-            h1 { font-size: 15vw; }
-            nav { width: 95%; padding: 1rem 1.5rem; top: 15px; }
+            h1 { font-size: 14vw; }
+            nav { width: 95%; padding: 0.8rem 1rem; top: 10px; }
             .nav-center { display: none; }
-            .section-title { font-size: 3rem; }
-            .armory-container, .proj-grid { flex-direction: column; display: flex; }
-            .left-col { height: 300px; width: 100%; }
-            header { padding-top: 100px; }
-            .marquee span { font-size: 0.8rem; margin: 0 15px; }
+            .armory-container { flex-direction: column; }
+            .left-col { height: 380px; width: 100%; order: -1; overflow: visible; }
+            header { padding-top: 120px; }
+            .section-title { font-size: 2.5rem; }
         }
     </style>
 </head>
 <body>
 
+    <svg id="svg-filters-hidden">
+        <defs>
+            <filter id="goo-effect">
+                <feGaussianBlur in="SourceGraphic" stdDeviation="15" result="blur" />
+                <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 30 -15" result="goo" />
+                <feComposite in="SourceGraphic" in2="goo" operator="atop"/>
+            </filter>
+        </defs>
+    </svg>
+
+    <div class="cursor-container" id="cursor-system"></div>
+
     <nav>
-        <div class="logo">Enigma<span>.Labs</span></div>
+        <div class="logo">Enigma.Labs</div>
         <div class="nav-center">
             <a href="#lab-notes" class="nav-link">Logs</a>
             <a href="#armory" class="nav-link">Armory</a>
@@ -204,100 +170,84 @@
         <a href="#terminal" class="cta-btn">Initialize</a>
     </nav>
 
-    <div id="cursor"></div>
-    <div id="cursor-dot"></div>
-
     <div id="canvas-container"></div>
 
     <header>
         <h1>
-            <span class="h-outline">ENGINEERING</span>
-            <span class="gradient-text">THE UNSEEN</span>
+            ENGINEERING<br>
+            THE UNSEEN
         </h1>
-        <p class="hero-desc">
-            We fuse embedded systems with high-fidelity web interfaces. 
-            Enigma Labs is a digital foundry for the tools of tomorrow.
-        </p>
+        <div class="hero-desc">
+            Enigma Labs is my workspace for full-stack experiments.
+            I build responsive sites and useful scripts using Python, JavaScript, and SQLite.
+        </div>
 
         <div class="marquee">
             <div class="marquee-content">
-                <span><i class="fas fa-microchip"></i> Embedded Systems</span>
-                <span><i class="fas fa-brain"></i> Neural Networks</span>
-                <span><i class="fas fa-cube"></i> Three.js / WebGL</span>
-                <span><i class="fas fa-bolt"></i> Real-time Telemetry</span>
-                <span><i class="fas fa-code"></i> Python / Rust</span>
-                <span><i class="fas fa-lock"></i> Cybersecurity</span>
-                <span><i class="fas fa-microchip"></i> Embedded Systems</span>
-                <span><i class="fas fa-brain"></i> Neural Networks</span>
+                <span>Embedded Systems</span> • 
+                <span>Neural Networks</span> • 
+                <span>Three.js / WebGL</span> • 
+                <span>Real-time Telemetry</span> • 
+                <span>Python</span> • 
+                <span>Cybersecurity</span> • 
+                <span>Embedded Systems</span> • 
+                <span>Neural Networks</span> • 
+                <span>MongoDB</span> • 
+                <span>FlutterFlow</span> • 
+                <span>POSTGRESQL</span> • 
+                <span>Vercel</span> • 
+                <span>FASTAPI</span> • 
+                <span>JAVASCRIPT</span> • 
             </div>
         </div>
     </header>
 
-    <section class="terminal-container" id="terminal">
-        <div style="text-align: center; margin-bottom: 2rem;">
-            <span class="subtitle">NEURAL INTERFACE</span>
-            <h2 class="section-title">SYSTEM UPLINK</h2>
-        </div>
-        
+    <section class="terminal-section" id="terminal">
         <div class="terminal-window">
             <div class="term-header">
-                <div class="dot red"></div>
-                <div class="dot yellow"></div>
-                <div class="dot green"></div>
-                <span style="color:#666; font-size: 0.8rem; margin-left: auto;">python3.11 @ enigma-core</span>
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <span style="font-size: 0.8rem; margin-left: auto; color:#666;">enigma_core_v2</span>
             </div>
             <div class="term-body" id="term-output">
-                <div class="output-line">Enigma OS v4.2.0 [Secure Boot]</div>
-                <div class="output-line">Type 'help()' for a list of commands.</div>
+                <div>Enigma OS [Secure Boot]</div>
+                <div>Type 'help()' for commands.</div>
                 <br>
             </div>
-            <div style="padding: 0 20px 20px 20px; background: #000;">
+            <div style="padding: 0 20px 20px 20px;">
                 <div class="input-line">
                     <span class="prompt">>>></span>
-                    <input type="text" id="py-input" autocomplete="off" spellcheck="false" autofocus>
+                    <input type="text" id="py-input" autocomplete="off" spellcheck="false">
                 </div>
             </div>
         </div>
     </section>
 
     <section class="lab-notes" id="lab-notes">
-        <div class="section-header">
-            <span class="subtitle">TRANSMISSION LOG</span>
-            <h2 class="section-title">LAB NOTES</h2>
-        </div>
+        <h2 class="section-title">LAB NOTES</h2>
         <div class="timeline">
             <div class="log-entry">
-                <div class="log-date">[2025.01.05] // 14:00 HRS</div>
+                <span class="log-date">[2025.01.05]</span>
                 <h3 class="log-title">Project Scorpio: Rendering Pipeline</h3>
                 <p class="log-desc">
                     Rebuilt the reflection probe system for the car configurator. 
-                    Switched from standard cube maps to real-time generated environment maps for higher fidelity on chassis paint.
+                    Switched from standard cube maps to real-time generated environment maps.
                 </p>
             </div>
             <div class="log-entry">
-                <div class="log-date">[2024.12.28] // 09:30 HRS</div>
+                <span class="log-date">[2024.12.28]</span>
                 <h3 class="log-title">Raspberry Pi 5 Integration</h3>
                 <p class="log-desc">
                     Successfully ran a quantized Llama-3 model locally on the Pi 5. 
-                    Integrating with Python backend to serve responses via websocket to the dashboard.
-                </p>
-            </div>
-            <div class="log-entry">
-                <div class="log-date">[2024.12.15] // 22:45 HRS</div>
-                <h3 class="log-title">System Initialization</h3>
-                <p class="log-desc">
-                    Enigma Labs core systems online. Establishing portfolio grid and secure uplink protocols.
+                    Integrating with Python backend to serve responses via websocket.
                 </p>
             </div>
         </div>
     </section>
 
     <section class="armory" id="armory">
-        <div class="section-header">
-            <span class="subtitle">CAPABILITIES</span>
-            <h2 class="section-title">THE ARMORY</h2>
-        </div>
-        
+        <h2 class="section-title">THE ARMORY</h2>
         <div class="armory-container">
             <div class="left-col">
                 <div id="icon-cloud-stage"></div>
@@ -305,33 +255,33 @@
 
             <div class="right-col">
                 <div class="stack-section">
-                    <div class="stack-header"><i class="fas fa-bullseye"></i> Learning Focus</div>
-                    <ul class="learning-list">
-                        <li>Building <strong>Responsive Web Apps</strong> with React and Three.js.</li>
-                        <li>Developing <strong>Cross-Platform Mobile Solutions</strong> using FlutterFlow.</li>
-                        <li>Automating <strong>Backend Workflows</strong> with Python.</li>
+                    <span class="stack-header">Learning Focus</span>
+                    <ul class="learning-list" style="color:#555; list-style: inside;">
+                        <li>Responsive Web Apps (React, Three.js)</li>
+                        <li>Cross-Platform Mobile (FlutterFlow)</li>
+                        <li>Backend Automation (Python)</li>
                     </ul>
                 </div>
 
                 <div class="stack-section">
-                    <div class="stack-header"><i class="fas fa-layer-group"></i> Current Tech Stack</div>
+                    <span class="stack-header">Current Tech Stack</span>
                     <div class="stack-grid">
-                        <div class="badge b-py"><i class="fab fa-python"></i> PYTHON</div>
-                        <div class="badge b-html"><i class="fab fa-html5"></i> HTML5</div>
-                        <div class="badge b-css"><i class="fab fa-css3-alt"></i> CSS3</div>
-                        <div class="badge b-js"><i class="fab fa-js"></i> JAVASCRIPT</div>
-                        <div class="badge b-react"><i class="fab fa-react"></i> REACT</div>
-                        <div class="badge b-github"><i class="fab fa-github"></i> GITHUB</div>
-                        <div class="badge b-figma"><i class="fab fa-figma"></i> FIGMA</div>
-                        <div class="badge b-canva"><i class="fas fa-pen-nib"></i> CANVA</div>
-                        <div class="badge b-flutterflow"><i class="fas fa-mobile-alt"></i> FLUTTERFLOW</div>
-                        <div class="badge b-numpy"><i class="fas fa-cube"></i> NUMPY</div>
-                        <div class="badge b-matplotlib"><i class="fas fa-chart-line"></i> MATPLOTLIB</div>
-                        <div class="badge b-mysql"><i class="fas fa-database"></i> MYSQL</div>
-                        <div class="badge b-postgres"><i class="fas fa-database"></i> POSTGRESQL</div>
-                        <div class="badge b-mongo"><i class="fas fa-leaf"></i> MONGODB</div>
-                        <div class="badge b-fastapi"><i class="fas fa-bolt"></i> FASTAPI</div>
-                        <div class="badge b-vercel"><i class="fas fa-server"></i> VERCEL</div>
+                        <div class="badge">PYTHON</div>
+                        <div class="badge">JAVASCRIPT</div>
+                        <div class="badge">HTML5</div>
+                        <div class="badge">CSS3</div>
+                        <div class="badge">REACT</div>
+                        <div class="badge">GITHUB</div>
+                        <div class="badge">FIGMA</div>
+                        <div class="badge">CANVA</div>
+                        <div class="badge">FLUTTERFLOW</div>
+                        <div class="badge">NUMPY</div>
+                        <div class="badge">MATPLOTLIB</div>
+                        <div class="badge">MYSQL</div>
+                        <div class="badge">POSTGRESQL</div>
+                        <div class="badge">MONGODB</div>
+                        <div class="badge">FASTAPI</div>
+                        <div class="badge">VERCEL</div>
                     </div>
                 </div>
             </div>
@@ -339,176 +289,220 @@
     </section>
 
     <section class="projects" id="work">
-        <div class="section-header">
-            <span class="subtitle">In Development</span>
-            <h2 class="section-title">UPCOMING OPS</h2>
-        </div>
+        <h2 class="section-title">ARCHIVES</h2>
         <div class="proj-grid">
             <div class="proj-card">
                 <div class="card-content">
-                    <div class="proj-tags">
-                        <span class="tag glow">FLUTTERFLOW</span>
-                        <span class="tag">AI / ML</span>
-                    </div>
+                    <div class="proj-tags"><span class="tag">FLUTTERFLOW</span><span class="tag">AI / ML</span></div>
                     <h3>Enigma Foods</h3>
-                    <p>
-                        Next-gen food delivery ecosystem featuring a <strong>Per-User Demand Suggestion Engine</strong>. 
-                        Utilizes predictive algorithms to analyze user cravings and optimize restaurant recommendations in real-time.
-                    </p>
+                    <p>Next-gen food delivery ecosystem featuring a Per-User Demand Suggestion Engine.</p>
                 </div>
             </div>
-
             <div class="proj-card">
                 <div class="card-content">
-                    <div class="proj-tags">
-                        <span class="tag glow">PYTHON</span>
-                        <span class="tag">AUTOMATION</span>
-                    </div>
+                    <div class="proj-tags"><span class="tag">PYTHON</span><span class="tag">AUTOMATION</span></div>
                     <h3>xFected Selfbot</h3>
-                    <p>
-                        A high-utility automation suite for Discord power users. 
-                        Features advanced command handling, auto-response modules, and user-mimicking protocols designed for seamless interaction.
-                    </p>
+                    <p>A high-utility automation suite for Discord power users with advanced command handling.</p>
                 </div>
             </div>
-
             <div class="proj-card">
                 <div class="card-content">
-                    <div class="proj-tags">
-                        <span class="tag glow">SELENIUM</span>
-                        <span class="tag">SCRIPTING</span>
-                    </div>
+                    <div class="proj-tags"><span class="tag">SELENIUM</span><span class="tag">SCRIPTING</span></div>
                     <h3>Epic Gen V1</h3>
-                    <p>
-                        High-velocity account generation tool for the Epic Games platform. 
-                        Leverages <strong>Python & Selenium</strong> for headless browser automation to handle captcha tokens and form submission at scale.
-                    </p>
+                    <p>High-velocity account generation tool utilizing headless browser automation.</p>
                 </div>
             </div>
-
             <div class="proj-card">
                 <div class="card-content">
-                    <div class="proj-tags">
-                        <span class="tag glow">WEB SCRAPING</span>
-                        <span class="tag">DOM MANIPULATION</span>
-                    </div>
+                    <div class="proj-tags"><span class="tag">WEB SCRAPING</span></div>
                     <h3>Academic Data Parser</h3>
-                    <p>
-                        A precision frontend replication and data parsing tool. 
-                        Demonstrates advanced <strong>DOM manipulation</strong> and pixel-perfect UI cloning techniques to fetch and render external academic datasets dynamically.
-                    </p>
+                    <p>Precision frontend replication and data parsing tool for academic datasets.</p>
                 </div>
             </div>
-
             <div class="proj-card">
                 <div class="card-content">
-                    <div class="proj-tags">
-                        <span class="tag glow">PYTHON</span>
-                        <span class="tag">ASYNC I/O</span>
-                    </div>
+                    <div class="proj-tags"><span class="tag">PYTHON</span><span class="tag">ASYNC</span></div>
                     <h3>API Load Tester</h3>
-                    <p>
-                        High-concurrency network utility designed to stress-test SMS gateway endpoints. 
-                        Utilizes <strong>multi-threading and asynchronous requests</strong> to analyze API rate limits and response handling at scale.
-                    </p>
+                    <p>High-concurrency network utility designed to stress-test API endpoints.</p>
                 </div>
             </div>
-
             <div class="proj-card">
                 <div class="card-content">
-                    <div class="proj-tags">
-                        <span class="tag glow">WEB3</span>
-                        <span class="tag">BLOCKCHAIN</span>
-                    </div>
-                    <h3>Engima Pay Gateway</h3>
-                    <p>
-                        Decentralized transaction handler built for secure crypto payments. 
-                        Features <strong>wallet integration</strong>, real-time gas fee estimation, and automated blockchain verification for merchant services.
-                    </p>
+                    <div class="proj-tags"><span class="tag">WEB3</span></div>
+                    <h3>Cipher Pay</h3>
+                    <p>Decentralized transaction handler built for secure crypto payments.</p>
                 </div>
             </div>
         </div>
     </section>
 
     <footer>
-        <span class="f-logo">ENIGMA LABS</span>
+        <div class="logo" style="margin-bottom:20px;">Enigma.Labs</div>
         <div class="socials">
-            <a href="https://www.instagram.com/yakki.xd" class="s-icon"><i class="fab fa-instagram"></i></a>
+            <a href="#" class="s-icon"><i class="fab fa-instagram"></i></a>
             <a href="#" class="s-icon"><i class="fab fa-telegram"></i></a>
-            <a href="mailto:contact@enigmalabs.com" class="s-icon"><i class="fas fa-envelope"></i></a>
+            <a href="#" class="s-icon"><i class="fas fa-envelope"></i></a>
         </div>
-        <p class="footer-text">&copy; 2025 ENIGMA LABS. ALL RIGHTS RESERVED.</p>
+        <p style="color:#888; font-size:0.8rem;">&copy; 2025 ALL SYSTEMS OPERATIONAL.</p>
     </footer>
 
     <script type="module">
         import * as THREE from 'https://cdn.skypack.dev/three@0.136.0';
 
-        // --- 1. BACKGROUND SCENE SETUP ---
+        // ==========================================
+        // --- HEAVY RGB LIQUID CURSOR LOGIC ---
+        // ==========================================
+        const cursorContainer = document.getElementById('cursor-system');
+        const dots = [];
+        const TOTAL_DOTS = 8; 
+
+        // Create Dots
+        for(let i=0; i<TOTAL_DOTS; i++) {
+            const dot = document.createElement('div');
+            dot.className = `cursor-blob c-${i}`;
+            cursorContainer.appendChild(dot);
+            dots.push({ el: dot, x: window.innerWidth/2, y: window.innerHeight/2 });
+        }
+
+        let mouse = { x: window.innerWidth/2, y: window.innerHeight/2 };
+
+        const updateMouse = (e) => {
+            mouse.x = e.clientX || e.touches[0].clientX;
+            mouse.y = e.clientY || e.touches[0].clientY;
+        }
+        document.addEventListener('mousemove', updateMouse);
+        document.addEventListener('touchmove', updateMouse, { passive: true });
+
+        // Linear interpolation for smooth trailing
+        const lerp = (start, end, amt) => (1 - amt) * start + amt * end;
+
+        function animateCursor() {
+            // Leader Follows Mouse closely
+            dots[0].x = lerp(dots[0].x, mouse.x, 0.3);
+            dots[0].y = lerp(dots[0].y, mouse.y, 0.3);
+            dots[0].el.style.left = dots[0].x + 'px';
+            dots[0].el.style.top = dots[0].y + 'px';
+
+            // Followers trail behind with heavier easing for "heavy liquid" feel
+            for(let i=1; i<dots.length; i++) {
+                dots[i].x = lerp(dots[i].x, dots[i-1].x, 0.2);
+                dots[i].y = lerp(dots[i].y, dots[i-1].y, 0.2);
+                
+                dots[i].el.style.left = dots[i].x + 'px';
+                dots[i].el.style.top = dots[i].y + 'px';
+            }
+            requestAnimationFrame(animateCursor);
+        }
+        animateCursor();
+
+
+        // ==========================================
+        // --- 3D INTERACTIVE BACKGROUND (TOPOGRAPHY) ---
+        // ==========================================
         const container = document.getElementById('canvas-container');
         const scene = new THREE.Scene();
-        scene.fog = new THREE.FogExp2(0x030005, 0.02);
+        scene.background = new THREE.Color(0xffffff);
+        scene.fog = new THREE.FogExp2(0xffffff, 0.015);
 
         const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
-        camera.position.z = 12;
+        camera.position.set(0, 10, 20);
+        camera.lookAt(0,0,0);
 
-        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
         renderer.setSize(window.innerWidth, window.innerHeight);
         renderer.setPixelRatio(window.devicePixelRatio);
         container.appendChild(renderer.domElement);
 
-        // Core Object
+        // Core Sphere
         const coreGroup = new THREE.Group();
-        const geometry = new THREE.IcosahedronGeometry(4, 1);
-        const wireMat = new THREE.MeshBasicMaterial({ color: 0xa855f7, wireframe: true, transparent: true, opacity: 0.1 });
-        coreGroup.add(new THREE.Mesh(geometry, wireMat));
-        const pointsMat = new THREE.PointsMaterial({ size: 0.1, color: 0xec4899, transparent: true, opacity: 0.8 });
-        coreGroup.add(new THREE.Points(geometry, pointsMat));
-        const innerGeo = new THREE.IcosahedronGeometry(2, 0);
-        const innerMat = new THREE.MeshBasicMaterial({ color: 0x00f3ff, wireframe: true, transparent: true, opacity: 0.3 });
-        coreGroup.add(new THREE.Mesh(innerGeo, innerMat));
+        const geoIso = new THREE.IcosahedronGeometry(3, 1);
+        const matWire = new THREE.MeshBasicMaterial({ color: 0x000000, wireframe: true, transparent: true, opacity: 0.1 });
+        coreGroup.add(new THREE.Mesh(geoIso, matWire));
+        const matPoints = new THREE.PointsMaterial({ size: 0.08, color: 0x000000, transparent: true, opacity: 0.4 });
+        coreGroup.add(new THREE.Points(geoIso, matPoints));
         scene.add(coreGroup);
-        coreGroup.position.x = 4; 
+        coreGroup.position.set(5, 4, 0);
 
-        // Stars
-        const starsGeo = new THREE.BufferGeometry();
-        const starsCount = 1800;
-        const posArray = new Float32Array(starsCount * 3);
-        for(let i=0; i<starsCount*3; i++) { posArray[i] = (Math.random() - 0.5) * 80; }
-        starsGeo.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
-        const starMat = new THREE.PointsMaterial({size: 0.08, color: 0xffffff, transparent: true, opacity: 0.6});
-        const starField = new THREE.Points(starsGeo, starMat);
-        scene.add(starField);
+        // Floor Plane (Topography)
+        const planeGeo = new THREE.PlaneGeometry(100, 100, 50, 50);
+        planeGeo.rotateX(-Math.PI / 2);
+        const planeMat = new THREE.MeshBasicMaterial({ color: 0x111111, wireframe: true, transparent: true, opacity: 0.1 });
+        const topoPlane = new THREE.Mesh(planeGeo, planeMat);
+        topoPlane.position.y = -5;
+        scene.add(topoPlane);
 
-        // --- 2. 3D ICON SPHERE ---
+        const originalPositions = planeGeo.attributes.position.array.slice();
+        let time3D = 0;
+        
+        const raycaster = new THREE.Raycaster();
+        const mouse3D = new THREE.Vector2(9999, 9999);
+        const planeNormal = new THREE.Vector3(0, 1, 0);
+        const planeConstant = 5; 
+        const groundPlane = new THREE.Plane(planeNormal, planeConstant);
+
+        document.addEventListener('mousemove', (e) => {
+            mouse3D.x = (e.clientX / window.innerWidth) * 2 - 1;
+            mouse3D.y = -(e.clientY / window.innerHeight) * 2 + 1;
+        });
+
+        function animate3D() {
+            requestAnimationFrame(animate3D);
+            time3D += 0.01;
+
+            coreGroup.rotation.y += 0.005;
+            coreGroup.position.y = 4 + Math.sin(time3D) * 0.5;
+
+            raycaster.setFromCamera(mouse3D, camera);
+            const intersectPoint = new THREE.Vector3();
+            raycaster.ray.intersectPlane(groundPlane, intersectPoint);
+
+            const positions = planeGeo.attributes.position.array;
+            for(let i=0; i<positions.length; i+=3) {
+                const x = originalPositions[i];
+                const z = originalPositions[i+2];
+                let yOffset = Math.sin(x * 0.2 + time3D) * 0.5 + Math.cos(z * 0.2 + time3D * 0.8) * 0.5;
+
+                if (intersectPoint) {
+                    const dx = x - intersectPoint.x;
+                    const dz = z - intersectPoint.z;
+                    const dist = Math.sqrt(dx*dx + dz*dz);
+                    if (dist < 15) {
+                        const ripple = (1 - dist / 15);
+                        yOffset -= Math.sin(dist * 1.5 - time3D * 5) * ripple * 2;
+                    }
+                }
+                positions[i+1] = originalPositions[i+1] + yOffset;
+            }
+            planeGeo.attributes.position.needsUpdate = true;
+            renderer.render(scene, camera);
+        }
+        animate3D();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // ==========================================
+        // --- 2D ICON SPHERE (Mobile Optimized) ---
+        // ==========================================
         const iconStage = document.getElementById('icon-cloud-stage');
         const iconData = [
-            { cls: 'fa-python', color: '#3776AB' },
-            { cls: 'fa-react', color: '#61DAFB' },
-            { cls: 'fa-js', color: '#F7DF1E' },
-            { cls: 'fa-html5', color: '#E34F26' },
-            { cls: 'fa-css3-alt', color: '#1572B6' },
-            { cls: 'fa-github', color: '#ffffff' },
-            { cls: 'fa-figma', color: '#F24E1E' },
-            { cls: 'fa-pen-nib', color: '#00C4CC' }, 
-            { cls: 'fa-mobile-alt', color: '#4B39EF' },
-            { cls: 'fa-cube', color: '#013243' },
-            { cls: 'fa-chart-line', color: '#ffffff' },
-            { cls: 'fa-database', color: '#4479A1' },
-            { cls: 'fa-leaf', color: '#47A248' },
-            { cls: 'fa-bolt', color: '#009688' },
-            { cls: 'fa-server', color: '#ffffff' }
+            'fa-python', 'fa-react', 'fa-js', 'fa-html5', 'fa-css3-alt', 
+            'fa-github', 'fa-figma', 'fa-pen-nib', 'fa-mobile-alt', 'fa-cube', 
+            'fa-chart-line', 'fa-database', 'fa-leaf', 'fa-bolt', 'fa-server'
         ];
         
         const icons = [];
-        const radius = 160; // Slightly bigger sphere
+        const radius = window.innerWidth < 768 ? 110 : 150; 
 
         for (let i = 0; i < iconData.length; i++) {
             const el = document.createElement('i');
-            el.className = `fab ${iconData[i].cls} cloud-icon`;
-            if(iconData[i].cls.includes('fa-chart') || iconData[i].cls.includes('fa-database') || iconData[i].cls.includes('fa-bolt') || iconData[i].cls.includes('fa-server') || iconData[i].cls.includes('fa-pen') || iconData[i].cls.includes('fa-mobile') || iconData[i].cls.includes('fa-leaf') || iconData[i].cls.includes('fa-cube')) {
-                 el.className = `fas ${iconData[i].cls} cloud-icon`;
+            el.className = `fab ${iconData[i]} cloud-icon`;
+            if(iconData[i].includes('pen') || iconData[i].includes('mobile') || iconData[i].includes('cube') || iconData[i].includes('chart') || iconData[i].includes('database') || iconData[i].includes('leaf') || iconData[i].includes('bolt') || iconData[i].includes('server')) {
+                el.className = `fas ${iconData[i]} cloud-icon`;
             }
-            el.style.color = iconData[i].color;
             iconStage.appendChild(el);
             
             const phi = Math.acos(-1 + (2 * i) / iconData.length);
@@ -522,38 +516,16 @@
             });
         }
 
-        // --- 3. ANIMATION LOOP ---
-        let time = 0;
-        let mouseX = 0, mouseY = 0;
+        let sphereTime = 0;
         
-        document.addEventListener('mousemove', (e) => {
-            mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
-            mouseY = -(e.clientY / window.innerHeight - 0.5) * 2;
-            
-            const cursor = document.getElementById('cursor');
-            const cursorDot = document.getElementById('cursor-dot');
-            cursor.style.left = e.clientX + 'px';
-            cursor.style.top = e.clientY + 'px';
-            cursorDot.style.left = e.clientX + 'px';
-            cursorDot.style.top = e.clientY + 'px';
-        });
+        function animateSphere() {
+            requestAnimationFrame(animateSphere);
+            sphereTime += 0.005;
 
-        function animate() {
-            requestAnimationFrame(animate);
-            time += 0.005;
-
-            // Background
-            coreGroup.rotation.y += 0.004;
-            coreGroup.rotation.x = Math.sin(time * 0.5) * 0.1;
-            coreGroup.position.y = Math.sin(time) * 0.3;
-            coreGroup.rotation.y += mouseX * 0.05;
-            coreGroup.rotation.x -= mouseY * 0.05;
-            starField.rotation.y = -time * 0.05;
-            renderer.render(scene, camera);
-
-            // Icon Sphere
-            const rotX = time * 0.5 + (mouseY * 0.5);
-            const rotY = time * 0.5 + (mouseX * 0.5);
+            const normMouseX = (mouse.x / window.innerWidth) * 2 - 1;
+            const normMouseY = -(mouse.y / window.innerHeight) * 2 + 1;
+            const rotX = sphereTime * 0.5 + (normMouseY * 0.5);
+            const rotY = sphereTime * 0.5 + (normMouseX * 0.5);
 
             icons.forEach(icon => {
                 let y = icon.y * Math.cos(rotX) - icon.z * Math.sin(rotX);
@@ -565,71 +537,41 @@
                 const alpha = (z + radius) / (2 * radius);
                 
                 icon.el.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${scale})`;
-                icon.el.style.opacity = alpha + 0.2;
+                icon.el.style.opacity = alpha + 0.2; 
                 icon.el.style.zIndex = Math.floor(z);
             });
         }
-        animate();
+        animateSphere();
 
-        window.addEventListener('resize', () => {
-            camera.aspect = window.innerWidth / window.innerHeight;
-            camera.updateProjectionMatrix();
-            renderer.setSize(window.innerWidth, window.innerHeight);
-        });
-
-        // --- 4. TERMINAL LOGIC ---
+        // --- TERMINAL LOGIC ---
         const termInput = document.getElementById('py-input');
         const termOutput = document.getElementById('term-output');
-
         const commands = {
-            'help()': "Available commands: <br> - projects(): List active projects <br> - whoami(): User identity <br> - clear(): Clear terminal <br> - enigma.status(): System check",
-            'projects()': "['Enigma Insights', 'Enigma Foods', 'xFected', 'Epic Gen']",
-            'whoami()': "'Guest_User_01'",
-            'enigma.status()': "<span style='color:var(--accent)'>SYSTEM OPTIMAL.</span><br>Core Temp: 42°C<br>Uplink: Active",
+            'help()': "cmds: projects(), whoami(), clear()",
+            'projects()': "['Enigma Foods', 'xFected', 'Epic Gen']",
+            'whoami()': "'Guest'",
             'clear()': 'CLEAR'
         };
 
         termInput.addEventListener('keydown', function(e) {
             if (e.key === 'Enter') {
                 const input = termInput.value.trim();
-                termOutput.innerHTML += `<div class="output-line"><span class="prompt">>>></span> ${input}</div>`;
+                termOutput.innerHTML += `<div><span class="prompt">>>></span> ${input}</div>`;
                 let output = "";
                 
-                if (commands[input]) {
-                    output = commands[input];
-                } else if (/^[0-9+\-*/().\s]+$/.test(input)) {
-                    try { output = eval(input); } catch(e) { output = "SyntaxError: Invalid math expression"; }
-                } else if (input.startsWith('print("') && input.endsWith('")')) {
-                    output = input.substring(7, input.length - 2);
-                } else if (input.startsWith("print('") && input.endsWith("')")) {
-                    output = input.substring(7, input.length - 2);
-                } else {
-                    output = `<span style='color:#ff5555'>NameError: name '${input}' is not defined</span>`;
-                }
+                if (commands[input]) output = commands[input];
+                else if (/^[0-9+\-*/().\s]+$/.test(input)) { try { output = eval(input); } catch { output = "Error"; } }
+                else if (input.startsWith('print')) output = input.replace(/print\(["']|["']\)/g, "");
+                else output = `NameError: '${input}' not defined`;
 
-                if (output === 'CLEAR') { termOutput.innerHTML = ""; } 
-                else { termOutput.innerHTML += `<div class="output-line">${output}</div>`; }
+                if (output === 'CLEAR') termOutput.innerHTML = "";
+                else termOutput.innerHTML += `<div style="color:#555">${output}</div>`;
                 
                 termOutput.scrollTop = termOutput.scrollHeight;
                 termInput.value = '';
             }
         });
-        document.querySelector('.terminal-window').addEventListener('click', () => { termInput.focus(); });
-
-        // --- 5. EASTER EGG (KONAMI) ---
-        const konamiCode = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
-        let konamiIndex = 0;
-        document.addEventListener('keydown', (e) => {
-            if (e.key === konamiCode[konamiIndex]) {
-                konamiIndex++;
-                if (konamiIndex === konamiCode.length) {
-                    document.body.classList.toggle('override-active');
-                    alert("SYSTEM OVERRIDE: GOD MODE ACTIVATED");
-                    konamiIndex = 0;
-                }
-            } else { konamiIndex = 0; }
-        });
-
+        document.querySelector('.terminal-window').addEventListener('click', () => termInput.focus());
     </script>
 </body>
 </html>
