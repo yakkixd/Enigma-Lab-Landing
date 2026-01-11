@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/reels",
+      "destination": "https://reelz-vault.vercel.app/"
+    },
+    {
+      "source": "/reels/:match*",
+      "destination": "https://reelz-vault.vercel.app/:match*"
+    }
+  ]
+}
